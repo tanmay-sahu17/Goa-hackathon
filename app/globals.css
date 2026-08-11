@@ -3,25 +3,68 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #0B5C36;
+  --foreground: #F5EFDD;
 }
 
 body {
   color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image: url('/bg-poster.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* Faint rotating sun rays background animation */
+@keyframes rotate-slow {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
+
+.rotating-rays {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 300vmax;
+  height: 300vmax;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 15deg,
+    rgba(245, 197, 24, 0.035) 15deg 30deg,
+    transparent 30deg 45deg,
+    rgba(245, 197, 24, 0.035) 45deg 60deg,
+    transparent 60deg 75deg,
+    rgba(245, 197, 24, 0.035) 75deg 90deg,
+    transparent 90deg 105deg,
+    rgba(245, 197, 24, 0.035) 105deg 120deg,
+    transparent 120deg 135deg,
+    rgba(245, 197, 24, 0.035) 135deg 150deg,
+    transparent 150deg 165deg,
+    rgba(245, 197, 24, 0.035) 165deg 180deg,
+    transparent 180deg 195deg,
+    rgba(245, 197, 24, 0.035) 195deg 210deg,
+    transparent 210deg 225deg,
+    rgba(245, 197, 24, 0.035) 225deg 240deg,
+    transparent 240deg 255deg,
+    rgba(245, 197, 24, 0.035) 255deg 270deg,
+    transparent 270deg 285deg,
+    rgba(245, 197, 24, 0.035) 285deg 300deg,
+    transparent 300deg 315deg,
+    rgba(245, 197, 24, 0.035) 315deg 330deg,
+    transparent 330deg 345deg,
+    rgba(245, 197, 24, 0.035) 345deg 360deg
+  );
+  animation: rotate-slow 180s linear infinite;
+  transform-origin: center center;
+  pointer-events: none;
+  z-index: -10;
+}
+
