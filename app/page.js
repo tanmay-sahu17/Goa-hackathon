@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import UploadZone from "@/components/UploadZone";
-import CropStep from "@/components/CropStep";
 import ResultCard from "@/components/ResultCard";
 import { composePFP } from "@/lib/canvasCompose";
 
@@ -43,41 +42,20 @@ export default function Home() {
   // States: 'landing' | 'upload' | 'crop' | 'generating' | 'result' | 'error'
   const [step, setStep] = useState("landing");
   const [selectedImage, setSelectedImage] = useState(null);
-  const [cropPixels, setCropPixels] = useState(null);
   const [finalBlob, setFinalBlob] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
-  const [userName, setUserName] = useState("");
 
-  // Transition from Upload to Crop
-  const handleFileSelect = (imageObjectUrl) => {
+  // Process file directly to result
+  const handleFileSelect = async (imageObjectUrl) => {
     setSelectedImage(imageObjectUrl);
-    setStep("crop");
-  };
-
-  // Transition from Crop to Generating to Result
-  const handleCropComplete = async (croppedAreaPixels) => {
-    setCropPixels(croppedAreaPixels);
-    setStep("generating");
-
-    const startTime = Date.now();
-
+    
     try {
-      // Perform canvas compositing with the optional name parameter
-      const blob = await composePFP(selectedImage, croppedAreaPixels, "/frame-overlay.png", userName);
-
-      // Force a minimum loading time of 1200ms for visual pacing/animation quality
-      const elapsed = Date.now() - startTime;
-      const remainingTime = Math.max(1200 - elapsed, 0);
-
-      setTimeout(() => {
-        setFinalBlob(blob);
-        setStep("result");
-      }, remainingTime);
+      const blob = await composePFP(imageObjectUrl);
+      setFinalBlob(blob);
+      setStep("result");
     } catch (err) {
       console.error("[HH Goa PFP Maker] Composition error:", err);
-      setErrorMsg(
-        err.message || "Failed to generate profile picture. Ensure public/frame-overlay.png is loaded."
-      );
+      setErrorMsg(err.message || "Failed to generate profile picture.");
       setStep("error");
     }
   };
@@ -88,7 +66,6 @@ export default function Home() {
       URL.revokeObjectURL(selectedImage);
     }
     setSelectedImage(null);
-    setCropPixels(null);
     setFinalBlob(null);
     setErrorMsg("");
     setStep("upload");
@@ -100,10 +77,8 @@ export default function Home() {
       URL.revokeObjectURL(selectedImage);
     }
     setSelectedImage(null);
-    setCropPixels(null);
     setFinalBlob(null);
     setErrorMsg("");
-    setUserName("");
     setStep("landing");
   };
 
@@ -117,7 +92,7 @@ export default function Home() {
         <span className="font-inter text-[10px] md:text-xs font-black text-cream uppercase tracking-widest pointer-events-auto pl-20 md:pl-28">
           GOA // INDIA
         </span>
-        
+
         {/* Right side tagline or aligned Home button */}
         <div className="flex items-center space-x-4 pointer-events-auto">
           {step === "landing" ? (
@@ -139,8 +114,8 @@ export default function Home() {
       {step === "landing" && (
         <motion.div
           initial={{ y: -200, opacity: 0 }}
-          animate={{ 
-            y: 0, 
+          animate={{
+            y: 0,
             opacity: 1,
             rotate: [0, 2.5, -2.5, 0]
           }}
@@ -159,12 +134,12 @@ export default function Home() {
         >
           {/* Thin gold hanging cord wire */}
           <div className="w-[1.5px] h-[15px] bg-gold/40 shadow-sm" />
-          
+
           {/* Glowing Bulb Asset */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img 
-            src="/bulb.png" 
-            alt="Hanging Bulb" 
+          <img
+            src="/bulb.png"
+            alt="Hanging Bulb"
             className="w-[36px] h-auto drop-shadow-[0_12px_30px_rgba(245,197,24,0.55)]"
           />
         </motion.div>
@@ -277,7 +252,7 @@ export default function Home() {
             className="w-full h-auto object-contain"
           />
           {/* Soft water shadow cast on the sea */}
-          <div 
+          <div
             className="absolute -bottom-1 left-[15%] right-[15%] h-3 bg-[#042817]/45 rounded-full blur-[2px] z-[-1]"
           />
         </motion.div>
@@ -285,7 +260,7 @@ export default function Home() {
 
       {/* Cover the pink top-left background corner on landing page */}
       {step === "landing" && (
-        <div 
+        <div
           className="absolute top-0 left-0 w-[110px] h-[110px] md:w-[155px] md:h-[155px] bg-[#05321a] pointer-events-none z-20"
           style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
         />
@@ -307,7 +282,7 @@ export default function Home() {
       {/* Transition Container between Landing Page and Generator Card */}
       <AnimatePresence mode="wait">
         {step === "landing" ? (
-          <motion.div 
+          <motion.div
             key="landing"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -335,7 +310,7 @@ export default function Home() {
                 style={{ animationDuration: "3s" }}
               />
             </div>
-            
+
             {/* Action buttons directly below the center logo */}
             <motion.div
               initial={{ y: 20, opacity: 0 }}
@@ -343,15 +318,15 @@ export default function Home() {
               transition={{ delay: 0.8, duration: 0.5 }}
               className="flex items-center justify-center space-x-6 md:space-x-8 mt-4 pointer-events-auto"
             >
-              <a 
-                href="https://x.com/247pmstudio" 
-                target="_blank" 
+              <a
+                href="https://x.com/247pmstudio"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="font-inter text-xs md:text-sm text-cream hover:text-gold uppercase tracking-wider font-black transition-colors duration-200"
               >
                 Check Hype
               </a>
-              
+
               <button
                 onClick={() => setStep("upload")}
                 className="py-2.5 px-6 md:py-3 md:px-8 bg-gold hover:bg-[#ffdb4d] text-black font-extrabold text-xs md:text-sm rounded-xl tracking-wider uppercase font-inter transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] border-2 border-black active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] hover:scale-105"
@@ -361,7 +336,7 @@ export default function Home() {
             </motion.div>
           </motion.div>
         ) : (
-          <motion.div 
+          <motion.div
             key="generator-card"
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -379,7 +354,7 @@ export default function Home() {
             {/* State Machine Container with Framer Motion AnimatePresence */}
             <div className="w-full flex justify-center min-h-[360px] z-10 relative">
               <AnimatePresence mode="wait">
-                
+
                 {/* STATE 1: Upload */}
                 {step === "upload" && (
                   <motion.div
@@ -391,78 +366,14 @@ export default function Home() {
                     className="w-full flex flex-col items-center"
                   >
                     <UploadZone onFileSelect={handleFileSelect} />
-                    
-                    {/* Name Input Field */}
-                    <div className="w-full max-w-[340px] mt-6 flex flex-col items-start relative z-20">
-                      <label className="font-inter text-[10px] font-black text-black/70 uppercase tracking-widest mb-1.5 select-none">
-                        Your Name (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={30}
-                        placeholder="ENTER YOUR NAME"
-                        value={userName}
-                        onChange={(e) => setUserName(e.target.value)}
-                        className="w-full px-4 py-3 bg-[#F5EFDD] border-2 border-black rounded-xl font-inter text-sm text-black placeholder-black/35 focus:outline-none uppercase tracking-wider text-center transition-all duration-200"
-                      />
-                    </div>
+
+
                   </motion.div>
                 )}
 
-                {/* STATE 2: Crop */}
-                {step === "crop" && selectedImage && (
-                  <motion.div
-                    key="crop"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25 }}
-                    className="w-full flex flex-col items-center"
-                  >
-                    <CropStep imageSrc={selectedImage} onCropComplete={handleCropComplete} />
-                    
-                    {/* Name Input Field */}
-                    <div className="w-full max-w-[340px] mt-6 flex flex-col items-start relative z-20">
-                      <label className="font-inter text-[10px] font-black text-black/70 uppercase tracking-widest mb-1.5 select-none">
-                        Your Name (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={30}
-                        placeholder="ENTER YOUR NAME"
-                        value={userName}
-                        onChange={(e) => setUserName(e.target.value)}
-                        className="w-full px-4 py-3 bg-[#F5EFDD] border-2 border-black rounded-xl font-inter text-sm text-black placeholder-black/35 focus:outline-none uppercase tracking-wider text-center transition-all duration-200"
-                      />
-                    </div>
-                  </motion.div>
-                )}
 
-                {/* STATE 3: Generating Loader */}
-                {step === "generating" && (
-                  <motion.div
-                    key="generating"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="w-full flex flex-col items-center justify-center space-y-6 py-12"
-                  >
-                    {/* Brand yellow spinner */}
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{
-                        repeat: Infinity,
-                        duration: 1.2,
-                        ease: "linear",
-                      }}
-                      className="w-14 h-14 border-4 border-black border-t-transparent rounded-full animate-spin"
-                    />
-                    <div>
-                      <h3 className="font-bodoni text-xl font-bold text-forest uppercase">Composing Frame</h3>
-                      <p className="font-inter text-xs text-black/60 mt-2">Putting your frame in Goa...</p>
-                    </div>
-                  </motion.div>
-                )}
+
+
 
                 {/* STATE 4: Result */}
                 {step === "result" && finalBlob && (

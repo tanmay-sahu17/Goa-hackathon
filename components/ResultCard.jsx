@@ -7,23 +7,43 @@ export default function ResultCard({ imageBlob, onReset }) {
   const [previewUrl, setPreviewUrl] = useState("");
   const [isSharing, setIsSharing] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [shareUrl, setShareUrl] = useState(""); // Holds pre-uploaded link
 
-  // Create local preview URL from the blob
+  // Create local preview URL and start background upload
   useEffect(() => {
     if (!imageBlob) return;
     const url = URL.createObjectURL(imageBlob);
     setPreviewUrl(url);
+
+    // BACKGROUND UPLOAD: Upload immediately so "Share to X" is instant
+    let isMounted = true;
+    const preUploadBlob = async () => {
+      try {
+        const formData = new FormData();
+        formData.append("file", imageBlob, "hhgoa-pfp.png");
+        const response = await fetch("/api/upload", { method: "POST", body: formData });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && isMounted) {
+            setShareUrl(`${window.location.origin}/card/${data.id}`);
+          }
+        }
+      } catch (err) {
+        console.error("[HH Goa PFP Maker] Background upload error:", err);
+      }
+    };
+    preUploadBlob();
+
     return () => {
       URL.revokeObjectURL(url);
+      isMounted = false;
     };
   }, [imageBlob]);
 
   // Toast trigger
   const showToast = (message) => {
     setToastMessage(message);
-    setTimeout(() => {
-      setToastMessage("");
-    }, 4000);
+    setTimeout(() => setToastMessage(""), 4000);
   };
 
   // Download logic (direct client-side file save)
@@ -38,67 +58,50 @@ export default function ResultCard({ imageBlob, onReset }) {
     showToast("Profile picture downloaded! 🌴");
   };
 
-  // Share to X logic (uploads blob to API, generates dynamic link, opens X Intent)
+  // Share to X logic (instant if pre-uploaded, fallback to API)
   const handleShare = async () => {
     if (!imageBlob || isSharing) return;
-    
+
+    const shareText = "Just got my Hacker House Goa 2026 profile pic! 🌴 #FrameInGoa #HHGoa26\n\n";
+
+    // 1. FAST PATH: Already pre-uploaded in the background
+    if (shareUrl) {
+      const twitterIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+      window.open(twitterIntentUrl, "_blank");
+      showToast("Redirected to X! 🌴");
+      return;
+    }
+
+    // 2. FALLBACK PATH: If clicked before background upload finished
     setIsSharing(true);
     showToast("Generating preview link...");
-
-    // Open a blank window synchronously inside the user click gesture to prevent browser popup blocking
     const shareWindow = window.open("", "_blank");
     if (shareWindow) {
       shareWindow.document.write(
         "<div style='font-family: sans-serif; text-align: center; margin-top: 120px; color: #111;'>" +
-        "<h3>Hacker House Goa PFP</h3>" +
-        "<p>Preparing your Twitter/X share page, please wait...</p>" +
-        "</div>"
+        "<h3>Hacker House Goa PFP</h3><p>Preparing your Twitter/X share page...</p></div>"
       );
     }
 
     try {
-      // Create form data with the image blob
       const formData = new FormData();
       formData.append("file", imageBlob, "hhgoa-pfp.png");
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error("Upload response was not OK");
-      }
-
+      const response = await fetch("/api/upload", { method: "POST", body: formData });
+      if (!response.ok) throw new Error("Upload response was not OK");
       const data = await response.json();
-      if (!data.success) {
-        throw new Error(data.error || "Upload failed");
-      }
+      if (!data.success) throw new Error(data.error || "Upload failed");
 
-      // Build sharing link based on origin and base64url id
-      const shareUrl = `${window.location.origin}/card/${data.id}`;
+      const generatedUrl = `${window.location.origin}/card/${data.id}`;
+      const twitterIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(generatedUrl)}`;
 
-      // X sharing text & intent
-      const shareText = "Just got my Hacker House Goa 2026 profile pic! 🌴 #FrameInGoa #HHGoa26";
-      const twitterIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-        shareText
-      )}&url=${encodeURIComponent(shareUrl)}`;
+      if (shareWindow) shareWindow.location.href = twitterIntentUrl;
+      else window.location.href = twitterIntentUrl;
 
-      // Update the opened window's location to the Twitter intent URL
-      if (shareWindow) {
-        shareWindow.location.href = twitterIntentUrl;
-      } else {
-        // Fallback redirection in same window if blocker fully prevented blank popup
-        window.location.href = twitterIntentUrl;
-      }
-      
+      setShareUrl(generatedUrl); // Cache it
       showToast("Redirected to X! 🌴");
     } catch (err) {
       console.error("[HH Goa PFP Maker] Share error:", err);
-      // Close the blank window if it was opened
-      if (shareWindow) {
-        shareWindow.close();
-      }
+      if (shareWindow) shareWindow.close();
       showToast("Sharing failed. Try downloading instead.");
     } finally {
       setIsSharing(false);
@@ -128,23 +131,15 @@ export default function ResultCard({ imageBlob, onReset }) {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        className="relative aspect-[3/4] w-full max-w-[280px] bg-[#F5EFDD]/20 border-2 border-black rounded-[20px] overflow-hidden mb-6 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+        className="relative aspect-square w-full max-w-[280px] bg-[#F5EFDD]/20 border-2 border-black rounded-[20px] overflow-hidden mb-6 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
       >
-        {previewUrl ? (
+        {previewUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={previewUrl}
             alt="Your composed Hacker House Goa profile picture"
             className="w-full h-full object-cover"
           />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
-              className="w-8 h-8 border-4 border-black border-t-transparent rounded-full"
-            />
-          </div>
         )}
       </motion.div>
 
@@ -178,23 +173,15 @@ export default function ResultCard({ imageBlob, onReset }) {
           disabled={isSharing}
           className="py-3.5 px-3 bg-pink hover:bg-pink-hover disabled:bg-pink/50 text-white font-black text-xs rounded-xl tracking-wider uppercase font-inter border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center space-x-2 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all duration-150"
         >
-          {isSharing ? (
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-              className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
-            />
-          ) : (
-            // Small minimalist X logo (formerly Twitter)
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="w-3.5 h-3.5"
-            >
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
-          )}
-          <span>{isSharing ? "Sharing..." : "Share to X"}</span>
+          {/* Small minimalist X logo (formerly Twitter) */}
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="w-3.5 h-3.5"
+          >
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+          <span>Share to X</span>
         </button>
       </div>
 

@@ -90,7 +90,7 @@ export default function CardPage({ params }) {
       </div>
 
       {/* Main card matching layout */}
-      <div 
+      <div
         className="group relative max-w-[420px] w-full border-[3px] border-black rounded-[24px] p-6 text-center flex flex-col items-center bg-[#EFEAD8] shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-10 transition-all duration-300"
       >
         {/* Brand Heading */}
@@ -101,7 +101,7 @@ export default function CardPage({ params }) {
         </header>
 
         {/* Image Preview Container */}
-        <div className="relative aspect-[3/4] w-full max-w-[280px] bg-[#F5EFDD]/20 border-2 border-black rounded-[20px] overflow-hidden mb-6 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] z-10">
+        <div className="relative aspect-square w-full max-w-[280px] bg-[#F5EFDD]/20 border-2 border-black rounded-[20px] overflow-hidden mb-6 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] z-10">
           {isValidUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
