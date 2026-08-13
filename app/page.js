@@ -6,6 +6,7 @@ import UploadZone from "@/components/UploadZone";
 import CropStep from "@/components/CropStep";
 import ResultCard from "@/components/ResultCard";
 import { composePFP } from "@/lib/canvasCompose";
+import LoadingScreen from "@/components/LoadingScreen";
 
 const FLOATING_SVGS = [
   "svg-1.svg", "svg-2.svg", "svg-7.svg", "svg-10.svg", "svg-11.svg",
@@ -47,6 +48,7 @@ export default function Home() {
   const [finalBlob, setFinalBlob] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [userName, setUserName] = useState("");
+  const [loadingDone, setLoadingDone] = useState(false);
 
   // Transition from Upload to Crop
   const handleFileSelect = (imageObjectUrl) => {
@@ -63,7 +65,7 @@ export default function Home() {
 
     try {
       // Perform canvas compositing with the optional name parameter
-      const blob = await composePFP(selectedImage, croppedAreaPixels, "/frame-overlay.png", userName);
+      const blob = await composePFP(selectedImage, croppedAreaPixels, "/%23FRAMEINGOA.svg", userName);
 
       // Force a minimum loading time of 1200ms for visual pacing/animation quality
       const elapsed = Date.now() - startTime;
@@ -76,7 +78,7 @@ export default function Home() {
     } catch (err) {
       console.error("[HH Goa PFP Maker] Composition error:", err);
       setErrorMsg(
-        err.message || "Failed to generate profile picture. Ensure public/frame-overlay.png is loaded."
+        err.message || "Failed to generate profile picture. Ensure public/#FRAMEINGOA.svg is loaded."
       );
       setStep("error");
     }
@@ -108,6 +110,8 @@ export default function Home() {
   };
 
   return (
+    <>
+      <LoadingScreen onComplete={() => setLoadingDone(true)} />
     <main className="relative min-h-screen w-full flex flex-col items-center justify-center p-4 py-16 gap-4">
       {/* Background Rotating Rays */}
       <div className="rotating-rays" />
@@ -309,26 +313,32 @@ export default function Home() {
         {step === "landing" ? (
           <motion.div 
             key="landing"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.05 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.08, ease: "easeIn" } }}
+            transition={{ delay: loadingDone ? 0 : 2.7, duration: 0.5, ease: "easeOut" }}
             className="flex flex-col items-center justify-center text-center px-4 max-w-[800px] w-full z-10"
           >
             {/* Big Combined Logo */}
             <div className="relative w-full flex justify-center items-center select-none pointer-events-none mb-10">
               <motion.img
-                initial={{ y: 20, opacity: 0 }}
+                initial={{ y: 30, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
+                transition={{ delay: loadingDone ? 0 : 2.8, duration: 0.5, ease: "easeOut" }}
                 src="/text.png"
                 alt="Hacker House"
                 className="w-full h-auto object-contain drop-shadow-2xl"
               />
               <motion.img
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.2, type: "spring", stiffness: 35, damping: 14 }}
+                initial={{ y: -60, scale: 0.2, opacity: 0, rotate: 180 }}
+                animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
+                transition={{
+                  delay: loadingDone ? 0.1 : 3.2,
+                  type: "spring",
+                  stiffness: 220,
+                  damping: 11,
+                  mass: 0.7,
+                }}
                 src="/goba.svg"
                 alt="Goa"
                 className="absolute w-[20%] h-auto top-[35%] left-[49.5%] -translate-x-1/2 -translate-y-1/2 drop-shadow-lg animate-pulse"
@@ -340,7 +350,7 @@ export default function Home() {
             <motion.div
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.8, duration: 0.5 }}
+              transition={{ delay: loadingDone ? 0.15 : 3.7, duration: 0.4 }}
               className="flex items-center justify-center space-x-6 md:space-x-8 mt-4 pointer-events-auto"
             >
               <a 
@@ -363,10 +373,10 @@ export default function Home() {
         ) : (
           <motion.div 
             key="generator-card"
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -30, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 100, damping: 15, duration: 0.5 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.08 } }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
             className="group relative max-w-[420px] w-full border-[3px] border-black rounded-[24px] p-6 text-center flex flex-col items-center bg-[#EFEAD8] shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-10"
           >
             {/* Hacker House Goa Branding Header */}
@@ -521,5 +531,6 @@ export default function Home() {
         )}
       </AnimatePresence>
     </main>
+    </>
   );
 }
