@@ -128,7 +128,7 @@ export default function ResultCard({ imageBlob, onReset }) {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        className="relative aspect-[3/4] w-full max-w-[280px] bg-[#F5EFDD]/20 border-2 border-black rounded-[20px] overflow-hidden mb-6 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+        className="relative aspect-[3/4] w-full max-w-[350px] bg-[#F5EFDD]/20 border-2 border-black rounded-[20px] overflow-hidden mb-6 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
       >
         {previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -149,7 +149,7 @@ export default function ResultCard({ imageBlob, onReset }) {
       </motion.div>
 
       {/* Dual actions layout */}
-      <div className="w-full max-w-[280px] grid grid-cols-2 gap-3 mb-4">
+      <div className="w-full max-w-[350px] grid grid-cols-2 gap-3 mb-4">
         {/* Download Action */}
         <button
           onClick={handleDownload}

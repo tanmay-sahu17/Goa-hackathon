@@ -65,7 +65,7 @@ export default function Home() {
 
     try {
       // Perform canvas compositing with the optional name parameter
-      const blob = await composePFP(selectedImage, croppedAreaPixels, "/%23FRAMEINGOA.svg", userName);
+      const blob = await composePFP(selectedImage, croppedAreaPixels, "/frameingoa.png", userName);
 
       // Force a minimum loading time of 1200ms for visual pacing/animation quality
       const elapsed = Date.now() - startTime;
@@ -78,7 +78,7 @@ export default function Home() {
     } catch (err) {
       console.error("[HH Goa PFP Maker] Composition error:", err);
       setErrorMsg(
-        err.message || "Failed to generate profile picture. Ensure public/#FRAMEINGOA.svg is loaded."
+        err.message || "Failed to generate profile picture. Ensure public/frameingoa.png is loaded."
       );
       setStep("error");
     }
@@ -401,21 +401,6 @@ export default function Home() {
                     className="w-full flex flex-col items-center"
                   >
                     <UploadZone onFileSelect={handleFileSelect} />
-                    
-                    {/* Name Input Field */}
-                    <div className="w-full max-w-[340px] mt-6 flex flex-col items-start relative z-20">
-                      <label className="font-inter text-[10px] font-black text-black/70 uppercase tracking-widest mb-1.5 select-none">
-                        Your Name (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={30}
-                        placeholder="ENTER YOUR NAME"
-                        value={userName}
-                        onChange={(e) => setUserName(e.target.value)}
-                        className="w-full px-4 py-3 bg-[#F5EFDD] border-2 border-black rounded-xl font-inter text-sm text-black placeholder-black/35 focus:outline-none uppercase tracking-wider text-center transition-all duration-200"
-                      />
-                    </div>
                   </motion.div>
                 )}
 
@@ -430,21 +415,6 @@ export default function Home() {
                     className="w-full flex flex-col items-center"
                   >
                     <CropStep imageSrc={selectedImage} onCropComplete={handleCropComplete} />
-                    
-                    {/* Name Input Field */}
-                    <div className="w-full max-w-[340px] mt-6 flex flex-col items-start relative z-20">
-                      <label className="font-inter text-[10px] font-black text-black/70 uppercase tracking-widest mb-1.5 select-none">
-                        Your Name (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={30}
-                        placeholder="ENTER YOUR NAME"
-                        value={userName}
-                        onChange={(e) => setUserName(e.target.value)}
-                        className="w-full px-4 py-3 bg-[#F5EFDD] border-2 border-black rounded-xl font-inter text-sm text-black placeholder-black/35 focus:outline-none uppercase tracking-wider text-center transition-all duration-200"
-                      />
-                    </div>
                   </motion.div>
                 )}
 
